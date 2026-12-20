@@ -1,8 +1,8 @@
-use futures_util::{SinkExt, StreamExt};
 use aurotrone_gateway_client::{
     ClientError, ConnectAttempt, ConnectChallenge, DispatchRejection, Event, GatewayClient,
     GatewayClientConfig,
 };
+use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
 use std::{io, net::SocketAddr, time::Duration};
 use tokio::net::{TcpListener, TcpStream};

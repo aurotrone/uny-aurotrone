@@ -1,8 +1,8 @@
-use futures_util::{SinkExt, StreamExt};
 use aurotrone_gateway_client::{
     ClientError, GatewayClient, GatewayClientConfig, TlsCertificatePolicy, TlsPeerCertificate,
     TlsTrust,
 };
+use futures_util::{SinkExt, StreamExt};
 use rustls::{
     pki_types::PrivatePkcs8KeyDer,
     sign::{CertifiedKey, SingleCertAndKey},

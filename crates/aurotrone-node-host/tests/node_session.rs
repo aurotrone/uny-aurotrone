@@ -2,7 +2,6 @@ mod support;
 
 use ed25519_dalek::{Signer, SigningKey};
 
-use futures_util::StreamExt;
 use aurotrone_gateway_client::protocol::PROTOCOL_VERSION;
 use aurotrone_node_host::{
     AuthenticatedSidecarChannel, CancellationToken, CommandRuntime, ConnectAuth, HandlerError,
@@ -13,6 +12,7 @@ use aurotrone_node_host::{
     SidecarPeerIdentity, SidecarPeerRole, SidecarProtocolOffer, SidecarRuntimeBridge,
     SidecarRuntimeConfiguration, SidecarSessionKey, SIDECAR_PROTOCOL_MAJOR, SIDECAR_PROTOCOL_MINOR,
 };
+use futures_util::StreamExt;
 use serde_json::{json, Value};
 use std::{
     io,

@@ -2,13 +2,13 @@ mod support;
 
 use ed25519_dalek::{Signer, SigningKey};
 
-use futures_util::StreamExt;
 use aurotrone_gateway_client::protocol::PROTOCOL_VERSION;
 use aurotrone_node_host::{
     ClientError, ClientErrorClass, CommandRuntime, ConnectAuth, IdentityError,
     LifecycleDisconnectReason, LifecycleEvent, NodeClient, NodeClientConfig, NodeConnectOptions,
     NodeLifecycle, ReconnectPolicy,
 };
+use futures_util::StreamExt;
 use serde_json::json;
 use std::{
     sync::{
