@@ -2824,7 +2824,7 @@ jobs:
         release_execution_plan,
       ]
     if: always()
-    uses: aurotrone/aurotrone/.github/workflows/full-release-state-watcher.yml@ec3f0296a7df35dd69c5dd544dcf1ef93a16fe0b
+    uses: aurotrone/aurotrone/.github/workflows/full-release-state-watcher.yml@6698601fdad680e9ffa7fcaa05c27ef8770d6637
     with:
       mode: decision
       source_admitted: ${{ needs.resolve_target.result == 'success' }}
@@ -2855,7 +2855,7 @@ jobs:
         release_execution_plan,
       ]
     if: always()
-    uses: aurotrone/aurotrone/.github/workflows/full-release-state-watcher.yml@ec3f0296a7df35dd69c5dd544dcf1ef93a16fe0b
+    uses: aurotrone/aurotrone/.github/workflows/full-release-state-watcher.yml@6698601fdad680e9ffa7fcaa05c27ef8770d6637
     with:
       mode: drain
       source_admitted: ${{ needs.resolve_target.result == 'success' }}

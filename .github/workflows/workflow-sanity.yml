@@ -111,7 +111,7 @@ jobs:
 
       - name: Prepare Git owner
         if: steps.scope.outputs.changed == 'true'
-        uses: aurotrone/aurotrone/.github/actions/git-owner@c30efcb58a050bc5c449381e732125662e87faae
+        uses: aurotrone/aurotrone/.github/actions/git-owner@6698601fdad680e9ffa7fcaa05c27ef8770d6637
 
       - name: Prepare trusted workflow audit configs
         if: github.event_name == 'pull_request' && steps.scope.outputs.changed == 'true'
